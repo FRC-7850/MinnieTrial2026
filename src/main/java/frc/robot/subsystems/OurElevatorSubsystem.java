@@ -36,8 +36,12 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
-
-
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.simulation.BatterySim;
+import edu.wpi.first.wpilibj.simulation.RoboRioSim;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.RPM;
+import static edu.wpi.first.units.Units.Second;
 //import static au.grapplerobotics.interfaces.LaserCanInterface
 
 //two motors
@@ -51,6 +55,9 @@ public class OurElevatorSubsystem extends SubsystemBase {
     private final SparkMaxSim LeftSimMotor = new SparkMaxSim(LeftLiftmotor, null);
     private final RelativeEncoder rightMotoEncoder = RightLifmotor_leader.getEncoder();
 
+    private final DCMotor m_elevatorGearbox = DCMotor.getNEO(1);
+    private final SparkMaxSim LeftsimMotor = new SparkMaxSim(LeftLiftmotor, m_elevatorGearbox);
+
     private final ProfiledPIDController elevatorController = new ProfiledPIDController(ElevatorConstants.elevatorKp,
             ElevatorConstants.elevatorKi, ElevatorConstants.elevatorKd,
             new Constraints(ElevatorConstants.elevatorMaxVelocity, ElevatorConstants.elevatorMaxAcceleration));
@@ -58,8 +65,22 @@ public class OurElevatorSubsystem extends SubsystemBase {
             ElevatorConstants.elevatorKg, ElevatorConstants.elevatorKV,
             ElevatorConstants.elevatorMaxAcceleration);
 
-     private final LaserCan m_elevatorLaserCan = new LaserCan(0);
-    private final LaserCanSim m_elevatorLaserCanSim = new LaserCanSim(0);
+    private final LaserCan m_elevatorLaserCan = new LaserCan(0);
+   
+    public Command runMotor(double speed){
+        return runOnce(() -> LeftLiftmotor.set(speed));
+    }
+    
+    private double m_simLaserCanDistanceMm  = 0.0; // added this. Don't know if it will work. 
+
+    // 3. Inside periodic()
+    @Override
+    public void periodic() {
+ if (RobotBase.isSimulation()) {
+    SmartDashboard.putNumber("Elevator LaserCAN Sim (mm)", m_simLaserCanDistanceMm);
+  }
+}
+
     private final RegionOfInterest m_laserCanROI = new RegionOfInterest(0, 0, 16, 16);
     private final TimingBudget m_laserCanTimingBudget = TimingBudget.TIMING_BUDGET_20MS;
     private final Alert m_laserCanFailure = new Alert("LaserCAN failed to configure.",
@@ -67,7 +88,7 @@ public class OurElevatorSubsystem extends SubsystemBase {
     private final DigitalInput m_limitSwitchLow = new DigitalInput(9);
     private DIOSim m_limitSwitchLowSim = null;
 
-    private final ElevatorSim m_elevatorSim = null; // When the robot is not in the simulation
+    private ElevatorSim m_elevatorSim = null; // When the robot is not in the simulation
     
     // private final LaserCanSim m_elevatorLaserCanSim = new LaserCanSim(0);
     public OurElevatorSubsystem() {
@@ -80,11 +101,11 @@ public class OurElevatorSubsystem extends SubsystemBase {
                     ElevatorConstants.kElevatorCarrigeMass,
                     ElevatorConstants.kElevatorDrumRadius,
                     ElevatorConstants.kElevatorMaxHeightMeters,
-                    ElevatorConstants.k,
+                    ElevatorConstants.kElevatorMinHeightMeters,
                     true,
-                    0.0,
+                    0.1,
                     0.02,
-                    0.0);
+                    0.1);
 
             m_limitSwitchLowSim = new DIOSim(m_limitSwitchLow);//
 
@@ -93,47 +114,37 @@ public class OurElevatorSubsystem extends SubsystemBase {
         //I am lost past here so I won't add more lines until I get it. 
     }
 
-    
-        try {
-            m_elevatorLaserCanSim.setRangingMode(RangingMode.LONG);
-        } catch (Exception e) {
-            m_laserCanFailure.set(true);
-        }
 
+      
  public void simulationPeriodic() {
         //set input(voltage)
-        m_elevatorSim.setInput(m_motorSim.getAppliedOutput() * RoboRioSim.getVInVoltage());
+        m_elevatorSim.setInput(LeftSimMotor.getAppliedOutput() * RoboRioSim.getVInVoltage());
 
         //update-every 20 milliseconds
-        m_elevatorSim.update(0.02);
+        m_elevatorSim.update(0.02); 
 
-        m_motorSim.iterate(Elevator.convertDistanceToRotations(Meters.of(m_elevatorSim.getVelocityMetersPerSecond()))
-                        .per(Second).in(RPM),
-                RoboRioSim.getVInVoltage(),
-                0.020);
+        double metersPerSec = m_elevatorSim.getVelocityMetersPerSecond();
+        double drumRotationsPerSec =
+        metersPerSec / (2.0 * Math.PI * ElevatorConstants.kElevatorDrumRadius);
+        double motorRpm = drumRotationsPerSec * ElevatorConstants.kElevatorGearing * 60.0;
+
+        LeftsimMotor.iterate(motorRpm, RoboRioSim.getVInVoltage(), 0.020);
 
         RoboRioSim.setVInVoltage(BatterySim.calculateDefaultBatteryLoadedVoltage(m_elevatorSim.getCurrentDrawAmps()));
 
-         m_elevatorLaserCanSim.setMeasurementFullSim(new Measurement(
-                LASERCAN_STATUS_VALID_MEASUREMENT,
-                (int) (Math.floor(Meters.of(m_elevatorSim.getPositionMeters()).in(Millimeters)) +
-                        ElevatorConstants.kLaserCANOffset.in(Millimeters)),
-                0,
-                true,
-                m_laserCanTimingBudget.asMilliseconds(),
-                m_laserCanROI
-        ));
-        
-    public double calculate(double velocity) {
-        return calculate(velocity);
+         m_simLaserCanDistanceMm = m_elevatorSim.getPositionMeters() * 1000.0;
+ }
+
+   // public double calculate(double velocity) {
+      //  return calculate(velocity); <- Check later 
 
 
-    }
+   
 
     private DigitalInput topLimitSwitch = new DigitalInput(0);
 
     private static final double kp = 1.0;
-    private double targetPosition = 0.0;
+    private double targetPosition = 0.1;
 
     // masterandslave = true ?
 

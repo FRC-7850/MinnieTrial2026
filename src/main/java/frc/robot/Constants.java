@@ -7,6 +7,7 @@ package frc.robot;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Meters;
+import edu.wpi.first.math.util.Units;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -33,13 +34,15 @@ public static class ElevatorConstants {
   public final static double elevatorMaxVelocity = 0;
   public final static double elevatorMaxAcceleration = 0; 
   public final static double elevatorRampRate = 0; 
-  public final static double kElevatorGearing = 0;
-  public final static double kElevatorCarrigeMass = 0;
+  public final static double kElevatorGearing = 0.1;
+  public final static double kElevatorCarrigeMass = 0.1;
   public static final double kElevatorKp = 0; 
   public static final double kElevatorKi = 0; 
   public static final double kElevatorKd = 0;
  /*  public static final double  kMaxVelocity = Meters.of(0).per(Second).in(MetersPerSecond);
  public static final double kMaxAcceleration = Meters.of(0).per(Second).in(MetersPerSecond); */
- public static final double kEle
+ public static final double kElevatorDrumRadius = Units.inchesToMeters(2.0);
+public static final double kElevatorMaxHeightMeters = 1.0; // <- find calculations 
+public static final double kElevatorMinHeightMeters = 0; // <- Find calculations
 }
 }
