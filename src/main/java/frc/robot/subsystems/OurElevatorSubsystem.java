@@ -49,31 +49,49 @@ import static edu.wpi.first.units.Units.Second;
 public class OurElevatorSubsystem extends SubsystemBase {
     //setup 
     private final SparkMax LeftLiftmotor = new SparkMax(ElevatorConstants.LeftLiftmotorID, MotorType.kBrushless);
-    private final SparkMax RightLifmotor_leader = new SparkMax(ElevatorConstants.RightLiftmotorID,
+    private final SparkMax RightLiftmotor_leader = new SparkMax(ElevatorConstants.RightLiftmotorID,
             MotorType.kBrushless);
     
-    private final SparkMaxSim LeftSimMotor = new SparkMaxSim(LeftLiftmotor, null);
-    private final RelativeEncoder rightMotoEncoder = RightLifmotor_leader.getEncoder();
+   
+    private final RelativeEncoder rightMotoEncoder = RightLiftmotor_leader.getEncoder();
 
-    private final DCMotor m_elevatorGearbox = DCMotor.getNEO(1);
-    private final SparkMaxSim LeftsimMotor = new SparkMaxSim(LeftLiftmotor, m_elevatorGearbox);
+        // RightLiftmotor is our leader and LeftLiftmotor is our follower 
+    private final DCMotor m_elevatorGearbox = DCMotor.getNEO(2);
+    private final SparkMaxSim LeftsimMotor = new SparkMaxSim(RightLiftmotor_leader, m_elevatorGearbox); 
 
     private final ProfiledPIDController elevatorController = new ProfiledPIDController(ElevatorConstants.elevatorKp,
             ElevatorConstants.elevatorKi, ElevatorConstants.elevatorKd,
             new Constraints(ElevatorConstants.elevatorMaxVelocity, ElevatorConstants.elevatorMaxAcceleration));
-    private final ElevatorFeedforward elevatorFeedforward = new ElevatorFeedforward(ElevatorConstants.elevatorKs,
-            ElevatorConstants.elevatorKg, ElevatorConstants.elevatorKV,
-            ElevatorConstants.elevatorMaxAcceleration);
-
-    private final LaserCan m_elevatorLaserCan = new LaserCan(0);
-   
-    public Command runMotor(double speed){
-        return runOnce(() -> LeftLiftmotor.set(speed));
-    }
     
-    private double m_simLaserCanDistanceMm  = 0.0; // added this. Don't know if it will work. 
+            //Helps fight gravity on an elevator (Remember kG is important for holding weight)
+    private final ElevatorFeedforward elevatorFeedforward = new ElevatorFeedforward(  
+            ElevatorConstants.elevatorKs, ElevatorConstants.elevatorKg, ElevatorConstants.elevatorKV, ElevatorConstants.elevatorKa);
 
-    // 3. Inside periodic()
+        // measuring elevator height with laser sensors 
+    private final LaserCan m_elevatorLaserCan = new LaserCan(0);
+
+   // Come back to skyler. Try to understand what this means.
+    public Command runMotor(double speed){ 
+        return runEnd(
+                () -> setMotorSpeedSafe(speed),
+                () -> RightLiftmotor_leader.set(0.0));
+    }
+    //Safety wrapper around motor speed so we don't keep driving into a pressed limit switch
+    private void setMotorSpeedSafe(double speed) {
+        boolean hitLowLimit = !m_limitSwitchLow.get();
+        boolean hitTopLimit = !topLimitSwitch.get();
+
+        if ((speed < 0.0 && hitLowLimit) || (speed > 0.0 && hitTopLimit)) {
+            RightLiftmotor_leader.set(0.0);
+        } else {
+            RightLiftmotor_leader.set(speed);
+        }
+    }
+
+    //Stores simulated height in millimeters in simulation
+    private double m_simLaserCanDistanceMm  = 0.0; // added this. Don't know if it will work. Holds the fake laser height reading (in millimeters) while testing in simulation
+
+    // periodic runs every ~20 ms in simulation. it sends the fake laser distance to SmartDashboard so you can watch it change
     @Override
     public void periodic() {
  if (RobotBase.isSimulation()) {
@@ -95,13 +113,36 @@ public class OurElevatorSubsystem extends SubsystemBase {
         SparkMaxConfig config = new SparkMaxConfig();
         config.smartCurrentLimit(40).closedLoopRampRate(ElevatorConstants.elevatorRampRate);
 
+        // This section is like the brakes on a car but for the elevator. So that we can control the elevators from just dropping.
+        // Master and follwer for RnL motor -> (Jayden) 
+        SparkMaxConfig leaderConfig = new SparkMaxConfig();
+        leaderConfig
+        .idleMode(com.revrobotics.spark.config.SparkBaseConfig.IdleMode.kBrake) // .id1eMode is the brakes for our elevator 
+        .smartCurrentLimit(40) // limits power to 40 amps so the motor and wiring don't overheat
+        .closedLoopRampRate(ElevatorConstants.elevatorRampRate); // puts the motor speed up a bit so the elevator doesn't jerk
+        RightLiftmotor_leader.configure(
+        leaderConfig,
+        com.revrobotics.ResetMode.kResetSafeParameters,
+        com.revrobotics.PersistMode.kPersistParameters);
+
+        SparkMaxConfig followerConfig = new SparkMaxConfig();
+        followerConfig
+        .apply(leaderConfig)
+        .follow(RightLiftmotor_leader, true);
+        LeftLiftmotor.configure(
+                followerConfig,
+                com.revrobotics.ResetMode.kResetSafeParameters,
+                com.revrobotics.PersistMode.kPersistParameters);
+                // resets leftover motor settings safely, applies the new settings, and saves them even after power loss.
+
+        // Sim setup 
         if (RobotBase.isSimulation()) {
             m_elevatorSim = new ElevatorSim(m_elevatorGearbox,
                     ElevatorConstants.kElevatorGearing,
                     ElevatorConstants.kElevatorCarrigeMass,
                     ElevatorConstants.kElevatorDrumRadius,
-                    ElevatorConstants.kElevatorMaxHeightMeters,
                     ElevatorConstants.kElevatorMinHeightMeters,
+                     ElevatorConstants.kElevatorMaxHeightMeters,
                     true,
                     0.1,
                     0.02,
@@ -111,16 +152,16 @@ public class OurElevatorSubsystem extends SubsystemBase {
 
             SmartDashboard.putData("Elevator Low limit Switch", m_limitSwitchLow);
         }
-        //I am lost past here so I won't add more lines until I get it. 
+       
     }
 
 
       
  public void simulationPeriodic() {
         //set input(voltage)
-        m_elevatorSim.setInput(LeftSimMotor.getAppliedOutput() * RoboRioSim.getVInVoltage());
+        m_elevatorSim.setInput(LeftsimMotor.getAppliedOutput() * RoboRioSim.getVInVoltage());
 
-        //update-every 20 milliseconds
+        //update every 20 milliseconds
         m_elevatorSim.update(0.02); 
 
         double metersPerSec = m_elevatorSim.getVelocityMetersPerSecond();
@@ -128,11 +169,14 @@ public class OurElevatorSubsystem extends SubsystemBase {
         metersPerSec / (2.0 * Math.PI * ElevatorConstants.kElevatorDrumRadius);
         double motorRpm = drumRotationsPerSec * ElevatorConstants.kElevatorGearing * 60.0;
 
-        LeftsimMotor.iterate(motorRpm, RoboRioSim.getVInVoltage(), 0.020);
+        LeftsimMotor.iterate(motorRpm, RoboRioSim.getVInVoltage(), 0.020); // Tells sim what RPM the motor is at 
 
+        // simulation battery voltage based on current from the elevator 
         RoboRioSim.setVInVoltage(BatterySim.calculateDefaultBatteryLoadedVoltage(m_elevatorSim.getCurrentDrawAmps()));
 
-         m_simLaserCanDistanceMm = m_elevatorSim.getPositionMeters() * 1000.0;
+       
+         m_simLaserCanDistanceMm = m_elevatorSim.getPositionMeters() * 1000.0;  // Convert meters to millimeters for our simulated LaserCAN reading
+         m_limitSwitchLowSim.setValue(!m_elevatorSim.hasHitLowerLimit()); // Updates simulated bottom limit switch when elevator reaches min height
  }
 
    // public double calculate(double velocity) {
@@ -141,10 +185,14 @@ public class OurElevatorSubsystem extends SubsystemBase {
 
    
 
-    private DigitalInput topLimitSwitch = new DigitalInput(0);
-
+    private DigitalInput topLimitSwitch = new DigitalInput(0); // Top limit switch on DIO 0
+    
+    // These are just test variables while im stll learing. Kp is a pushiness number for fixing position errors later
+    // targetPosition is a test goal height of 0.1 meters. Neither one actually runs the motor yet
+    // Both don't run yet
     private static final double kp = 1.0;
     private double targetPosition = 0.1;
+
 
     // masterandslave = true ?
 
