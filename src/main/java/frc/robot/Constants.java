@@ -16,4 +16,26 @@ public final class Constants {
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
   }
+
+  public final  class ElevatorConstants {
+    public static final int LeftElevatorMotor = 20;
+    public static final int RightElevatorMotor = 22;
+    public static final int ElevatorSetpoint = 0;
+    public static final double ElevatorMaxSetpoint = 0;
+    public static final double ElevatorMinSetpoint = 0;
+    public static final double kv = 0;
+    public static final double ka = 0;
+    public static final double kg = 0;
+    public static final double kp = 0;
+    public static final double ki= 0;
+    public static final double kd = 0;
+    public static final double ks = 0;
+   
+  
+  }
+    
+    
+
+  
+  
 }
