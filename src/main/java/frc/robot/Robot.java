@@ -10,7 +10,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-//import edu.wpi.first.math.Telemetry; 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -30,9 +30,12 @@ public class Robot extends TimedRobot {
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
     m_robotContainer = new RobotContainer();
+
+    //Advantage kit stuff. 
     DataLogManager.start();
     DriverStation.startDataLog(DataLogManager.getLog());
 
+   
   }
 
   /**
@@ -49,6 +52,13 @@ public class Robot extends TimedRobot {
     // and running subsystem periodic() methods.  This must be called from the robot's periodic
     // block in order for anything in the Command-based framework to work.
     CommandScheduler.getInstance().run();
+
+    double currentTime = Timer.getTimestamp();
+    double sineWave = Math.sin(currentTime * 2.0); 
+
+    SmartDashboard.putNumber("Time", currentTime);
+    SmartDashboard.putNumber("SineWave/Value", sineWave);
+    SmartDashboard.putBoolean("SineWave/Low", sineWave < 0.5);
     
   }
 
@@ -90,10 +100,7 @@ public class Robot extends TimedRobot {
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
-    double currentTime = Timer.getTimestamp();
-    double sineWave = Math.sin(currentTime * 2.0); 
-
-
+    
   }
 
   @Override
