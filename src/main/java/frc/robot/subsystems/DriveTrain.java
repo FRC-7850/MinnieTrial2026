@@ -36,16 +36,6 @@ public class DriveTrain extends SubsystemBase {
    
     
     }
-       
-        //leftfollower.follow(leftleader);
-
-        //SparkMaxConfig followerConfig = new SparkMaxConfig();
-       // followerConfig.follow(leftleader);
-        //leftfollower.configure(followerConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
-      
-       
-       
-         
      
 
   public Command joyStickSpeed() {
