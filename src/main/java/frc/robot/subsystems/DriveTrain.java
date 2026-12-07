@@ -94,7 +94,7 @@ public class DriveTrain extends SubsystemBase {
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return run(
         () -> {
-          runMotor(xboxController.getLeftY() * -0.5, xboxController.getRightY() * -0.5); // why are we multiplying it by
+          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // why are we multiplying it by
                                                                                          // -0.5??
 
           /* one-time action goes here */
@@ -109,7 +109,7 @@ public class DriveTrain extends SubsystemBase {
   // );
   public void runMotor(double speed, double rotation) {
     // This passes the joystick values into WPILib's arcade drive math
-    differentialDrive.tankDrive(speed, rotation);
+    differentialDrive.arcadeDrive(speed, rotation);
   }
 
   public void updateNetworkTables(NetworkTable networkTable) {
@@ -160,6 +160,7 @@ public class DriveTrain extends SubsystemBase {
     drivetrainSim.setInputs(leftLeader.get() * RobotController.getBatteryVoltage(),
         rightLeader.get() * RobotController.getBatteryVoltage());
     drivetrainSim.update(0.02);
+
     leftLeaderSim.iterate(
         getMetersPerSecToMotorRPM(drivetrainSim.getLeftVelocityMetersPerSecond()),
         RobotController.getBatteryVoltage(), 0.02);
