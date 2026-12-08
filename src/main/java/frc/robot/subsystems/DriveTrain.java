@@ -94,28 +94,20 @@ public class DriveTrain extends SubsystemBase {
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return run(
         () -> {
-          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // why are we multiplying it by
-                                                                                         // -0.5??
+          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // runs at 8.6 meters per sec 
+          //math is rpm/60 * 1/gearratio * Circumference * feet per second ratio. 
 
           /* one-time action goes here */
         });
   }
 
-  // SparkMax rightfollower;
-  // rightfollower.configure(
-  // new com.revrobotics.spark.config.SparkMaxConfig().follow(leftleader),
-  // com.revrobotics.spark.SparkBase.ResetMode.kResetSafeParameters,
-  // com.revrobotics.spark.SparkBase.PersistMode.kPersistParameters
-  // );
+  
   public void runMotor(double speed, double rotation) {
     // This passes the joystick values into WPILib's arcade drive math
     differentialDrive.arcadeDrive(speed, rotation);
   }
 
-  public void updateNetworkTables(NetworkTable networkTable) {
-    // networkTable.getEntry("LeftMotorspeed").setDouble(State);
-  }
-
+ 
   // Distance math for the wheels
   public double getLeftDistanceInMeters() {
     return (leftLeaderEncoder.getPosition() / DriveTrainConstants.kDriveGearRatio)
@@ -161,6 +153,8 @@ public class DriveTrain extends SubsystemBase {
         rightLeader.get() * RobotController.getBatteryVoltage());
     drivetrainSim.update(0.02);
 
+
+    //wait I know my rpm it's 5676
     leftLeaderSim.iterate(
         getMetersPerSecToMotorRPM(drivetrainSim.getLeftVelocityMetersPerSecond()),
         RobotController.getBatteryVoltage(), 0.02);
