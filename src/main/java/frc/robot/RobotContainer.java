@@ -8,6 +8,7 @@ import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
 import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.ClawSubsystem;
+import frc.robot.subsystems.ElevatorSubsystem;
 //import frc.robot.subsystems.ExampleSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -23,10 +24,14 @@ public class RobotContainer {
   // The robot's subsystems and commands are defined here...
  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
   private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  private final ElevatorSubsystem elevatorSubsystem = new ElevatorSubsystem();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
+      private final CommandXboxController m_operatorController =
+        new CommandXboxController(1);
+
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -55,6 +60,20 @@ public class RobotContainer {
     m_driverController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
     m_driverController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
       // m_driverController.y().whileTrue(m_clawSubsystem.spinmotor(0));
+
+   m_operatorController.a().whileTrue(elevatorSubsystem.moveUp());
+  m_operatorController.b().whileTrue(elevatorSubsystem.moveDown());
+  m_operatorController.x().onTrue(elevatorSubsystem.manualZero());
+    
+    
+
+
+
+     /* m_operatorController.a()onTrue(ElevatorSubsystem.Gotosetpoint(1));
+      m_operatorController.b()onTrue(ElevatorSubsystem.Manualjog());
+      m_operatorController.x()onTrue(ElevatorSubsystem.HoldsPosition());
+      m_operatorController.y()onTrue(ElevatorSubsystem.ManualZero());
+    */
   }
 
   /**

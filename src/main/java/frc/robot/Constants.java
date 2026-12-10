@@ -18,6 +18,10 @@ public final class Constants {
   }
 
   public final  class ElevatorConstants {
+    //the k seen in these constants means constant or (gains), an elevator needs more power because
+    //its heavier compared to other mechanisms, so the PID formula needs custom numbers tailored to the robot 
+    public static final int LeftElevatorleader = 20;
+    public static final int RightElevatorleader = 22;
     public static final int LeftElevatorMotor = 20;
     public static final int RightElevatorMotor = 22;
     public static final int ElevatorSetpoint = 0;
@@ -25,11 +29,16 @@ public final class Constants {
     public static final double ElevatorMinSetpoint = 0;
     public static final double kv = 0;
     public static final double ka = 0;
+    //accleration, extra voltage needed to speed up or slow down elevators mass
     public static final double kg = 0;
+    public static final double ks = 0;
+    //static friction: minimum voltage needed to overcome friction
+   
     public static final double kp = 0;
+    //- proportional P in PId
     public static final double ki= 0;
     public static final double kd = 0;
-    public static final double ks = 0;
+   //these are all gains (tuning numbers)
    
   
   }
