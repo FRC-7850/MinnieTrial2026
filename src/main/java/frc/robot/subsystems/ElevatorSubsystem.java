@@ -6,6 +6,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.FeedForwardConfig;
 import com.revrobotics.spark.config.LimitSwitchConfig;
 import com.revrobotics.sim.SparkLimitSwitchSim;
@@ -17,7 +18,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.Constants;
-import frc.robot.Constants.ElevatorConstants;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Encoder;
 import edu.wpi.first.wpilibj.motorcontrol.Spark;
@@ -46,38 +46,37 @@ public class ElevatorSubsystem extends SubsystemBase {
         
         
         LeftElevatorMotor.set(ElevatorMotorspeed);
-
+      }
     }
-      public Command runMotor(double speed) {
-    return
-       run(()-> {WhateverMotorLeft(speed);
-    }); 
+
   }
 
+  public Command runMotor(double speed) {
+    return run(() -> {
+      WhateverMotorLeft(speed);
+    });
+  }
 
+  // public Command runMotor(double speed) {
+  // return
+  // run(()-> {WhateverMotorLeft(speed);
+  // });
 
-    // public Command runMotor(double speed) {
-    // return
-    // run(()-> {WhateverMotorLeft(speed);
-    // });
+  // public Command runMotor() {
 
-   // public Command runMotor() {
+  // return
 
-       // return
+  // run(() -> {
+  // WhateverMotorLeft(Xbox.getRightY());;
 
-     //   run(() -> {
-   // WhateverMotorLeft(Xbox.getRightY());;
+  // });
+  // }
 
-       // });
-   // }
+  public ElevatorSubsystem() {
 
-   public ElevatorSubsystem() {
+    // Xbox = XboxC;
+    // setDefaultCommand(runMotor());
 
-        //    Xbox = XboxC;
-       //setDefaultCommand(runMotor());
-
-       
-
-   }
+  }
 
 }
