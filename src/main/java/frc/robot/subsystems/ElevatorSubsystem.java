@@ -5,6 +5,7 @@ import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.FeedForwardConfig;
 import com.revrobotics.spark.config.LimitSwitchConfig;
 import com.revrobotics.sim.SparkLimitSwitchSim;
@@ -16,7 +17,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.Constants;
-import frc.robot.Constants.ElevatorConstants;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Encoder;
 import edu.wpi.first.wpilibj.motorcontrol.Spark;
@@ -33,50 +33,58 @@ import edu.wpi.first.wpilibj2.command.PIDCommand;
 // shuffleboard info goes here - none currently
 public class ElevatorSubsystem extends SubsystemBase {
 
-    private CommandXboxController Xbox;
-    private final SparkMax LeftElevatorMotor = new SparkMax(20, null);
-    private final SparkMax RightElevatorMotor = new SparkMax(22, null);
-    //private final SparkLimitSwitch bottomLimitSwitch = new SparkLimitSwitch();
+  // not defined
+  // where is the follower one.
+  private final SparkMax LeftElevatorMotor = new SparkMax(20, MotorType.kBrushless);
+  private final SparkMax RightElevatorMotor = new SparkMax(22, MotorType.kBrushless); //follower motor
+  
+  private final SparkLimitSwitch TopSwitch = LeftElevatorMotor.getForwardLimitSwitch();
+  private final SparkLimitSwitch BottomSwitch = LeftElevatorMotor.getReverseLimitSwitch();
 
+  private void WhateverMotorLeft(double ElevatorMotorspeed) {
 
-   
-    private void WhateverMotorLeft(double ElevatorMotorspeed) {
-        //if ()
-        
-        
+    if (ElevatorMotorspeed > 0) {
+      if (TopSwitch.isPressed()) {
+        LeftElevatorMotor.set(0);
+      } else {
         LeftElevatorMotor.set(ElevatorMotorspeed);
-
+      }
+    } else {
+      if (BottomSwitch.isPressed()) {
+        LeftElevatorMotor.set(0);
+      } else {
+        LeftElevatorMotor.set(ElevatorMotorspeed);
+      }
     }
-      public Command runMotor(double speed) {
-    return
-       run(()-> {WhateverMotorLeft(speed);
-    }); 
+
   }
 
+  public Command runMotor(double speed) {
+    return run(() -> {
+      WhateverMotorLeft(speed);
+    });
+  }
 
+  // public Command runMotor(double speed) {
+  // return
+  // run(()-> {WhateverMotorLeft(speed);
+  // });
 
-    // public Command runMotor(double speed) {
-    // return
-    // run(()-> {WhateverMotorLeft(speed);
-    // });
+  // public Command runMotor() {
 
-   // public Command runMotor() {
+  // return
 
-       // return
+  // run(() -> {
+  // WhateverMotorLeft(Xbox.getRightY());;
 
-     //   run(() -> {
-   // WhateverMotorLeft(Xbox.getRightY());;
+  // });
+  // }
 
-       // });
-   // }
+  public ElevatorSubsystem() {
 
-   public ElevatorSubsystem() {
+    // Xbox = XboxC;
+    // setDefaultCommand(runMotor());
 
-        //    Xbox = XboxC;
-       //setDefaultCommand(runMotor());
-
-       
-
-   }
+  }
 
 }
