@@ -47,9 +47,9 @@ public class ElevatorSubsystem extends SubsystemBase {
         
         LeftElevatorMotor.set(ElevatorMotorspeed);
       }
-    }
+    
 
-  }
+  
 
   public Command runMotor(double speed) {
     return run(() -> {

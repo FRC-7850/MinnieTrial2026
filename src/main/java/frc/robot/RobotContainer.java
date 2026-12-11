@@ -25,7 +25,7 @@ public class RobotContainer {
   // The robot's subsystems and commands are defined here...
  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
  //private final CommandXboxController  m_OperatorController = new CommandXboxController(OperatorConstants.kOperatorControllerPort); 
-  // private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
   private final ElevatorSubsystem m_ElevatorSubsystem = new ElevatorSubsystem();
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_operatorController =
@@ -55,10 +55,10 @@ public class RobotContainer {
 
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
     // cancelling on release.
-    m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
-    m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
-    m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
-    m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
+    // m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
+    // m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
+    // m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
+    // m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
 
     m_operatorController.rightBumper().onTrue(m_ElevatorSubsystem.runMotor(0.5));
     m_operatorController.rightBumper().onFalse(m_ElevatorSubsystem.runMotor(0));
