@@ -5,6 +5,7 @@ import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.FeedForwardConfig;
 import com.revrobotics.spark.config.LimitSwitchConfig;
 import com.revrobotics.sim.SparkLimitSwitchSim;
@@ -34,8 +35,8 @@ import edu.wpi.first.wpilibj2.command.PIDCommand;
 public class ElevatorSubsystem extends SubsystemBase {
 
     private CommandXboxController Xbox;
-    private final SparkMax LeftElevatorMotor = new SparkMax(20, null);
-    private final SparkMax RightElevatorMotor = new SparkMax(22, null);
+    private final SparkMax LeftElevatorMotor = new SparkMax(20, MotorType.kBrushless);
+    private final SparkMax RightElevatorMotor = new SparkMax(22, MotorType.kBrushless);
     //private final SparkLimitSwitch bottomLimitSwitch = new SparkLimitSwitch();
 
 

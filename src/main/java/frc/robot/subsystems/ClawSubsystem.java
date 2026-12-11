@@ -4,6 +4,7 @@
 
 package frc.robot.subsystems;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -15,7 +16,7 @@ public class ClawSubsystem extends SubsystemBase {
 
   /** Creates a new ExampleSubsystem. */
   public ClawSubsystem() {
-      clawmotor = new SparkMax(12, null); 
+      clawmotor = new SparkMax(15, MotorType.kBrushless); 
   }
 
   public Command runMotor(double speed) {
