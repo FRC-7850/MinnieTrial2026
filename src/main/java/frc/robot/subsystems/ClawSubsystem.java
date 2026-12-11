@@ -15,7 +15,7 @@ public class ClawSubsystem extends SubsystemBase {
 
   /** Creates a new ExampleSubsystem. */
   public ClawSubsystem() {
-     clawmotor = new SparkMax(12, MotorType.kBrushless); 
+     clawmotor = new SparkMax(15, MotorType.kBrushless); 
   }
 
   public Command runMotor(double speed) {

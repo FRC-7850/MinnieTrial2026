@@ -31,7 +31,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 @Logged
 // drive train motors
-public class DriveTrain extends SubsystemBase {
+public class DriveSubsystem extends SubsystemBase {
 
   // private final Constants constants = new Constants();
 
@@ -43,6 +43,9 @@ public class DriveTrain extends SubsystemBase {
   private final SparkMax leftLeader = new SparkMax(DriveTrainConstants.leftLeaderID, MotorType.kBrushless);
   private final SparkMax rightfollower = new SparkMax(DriveTrainConstants.rightFollowerID, MotorType.kBrushless);
   private final SparkMax rightLeader = new SparkMax(DriveTrainConstants.rightLeaderID, MotorType.kBrushless);
+
+
+
 
   // we should probably initailize controllers this way more often.
   private RelativeEncoder leftLeaderEncoder = leftLeader.getEncoder();
@@ -73,8 +76,7 @@ public class DriveTrain extends SubsystemBase {
   private final SparkMaxSim leftLeaderSim = new SparkMaxSim(leftLeader, DCMotor.getNEO(2));
   private final SparkMaxSim rightLeaderSim = new SparkMaxSim(rightLeader, DCMotor.getNEO(2));
 
-  public DriveTrain(
-      CommandXboxController driveController) {
+  public DriveSubsystem() {
 
     differentialDrive = new DifferentialDrive(leftLeader, rightLeader);
     setDefaultCommand(joyStickSpeed());
@@ -94,20 +96,18 @@ public class DriveTrain extends SubsystemBase {
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return run(
         () -> {
-          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // runs at 8.6 meters per sec 
-          //math is rpm/60 * 1/gearratio * Circumference * feet per second ratio. 
+          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // runs at 8.6 meters per sec
+          // math is rpm/60 * 1/gearratio * Circumference * feet per second ratio.
 
           /* one-time action goes here */
         });
   }
 
-  
   public void runMotor(double speed, double rotation) {
     // This passes the joystick values into WPILib's arcade drive math
     differentialDrive.arcadeDrive(speed, rotation);
   }
 
- 
   // Distance math for the wheels
   public double getLeftDistanceInMeters() {
     return (leftLeaderEncoder.getPosition() / DriveTrainConstants.kDriveGearRatio)
@@ -153,8 +153,7 @@ public class DriveTrain extends SubsystemBase {
         rightLeader.get() * RobotController.getBatteryVoltage());
     drivetrainSim.update(0.02);
 
-
-    //wait I know my rpm it's 5676
+    // wait I know my rpm it's 5676
     leftLeaderSim.iterate(
         getMetersPerSecToMotorRPM(drivetrainSim.getLeftVelocityMetersPerSecond()),
         RobotController.getBatteryVoltage(), 0.02);
