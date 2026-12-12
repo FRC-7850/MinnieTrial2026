@@ -5,6 +5,7 @@
 package frc.robot.subsystems;
 
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkMaxAlternateEncoder;
 import com.revrobotics.RelativeEncoder;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -14,19 +15,19 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 //check positon and if else if if higher than this position else if lower
 //Motor 10-20 is clawSubsystem 
 public class ClawSubsystem extends SubsystemBase {
-  private SparkMax clawmotor;
-  private RelativeEncoder clawencoder;
+  private SparkMax  clawmotor = new SparkMax(15, MotorType.kBrushless);
+
+  // private RelativeEncoder clawRelativeEncoder = clawmotor.getAlternateEncoder(); 
+  // double clawencoder =  clawRelativeEncoder.getPosition();
+  double clawencoder = clawmotor.getEncoder().getPosition();
+  // private RelativeEncoder clawencoder;
 
   /** Creates a new ExampleSubsystem. */
   public ClawSubsystem() {
-    clawmotor = new SparkMax(15, MotorType.kBrushless);
-    // clawencoder = new clawencoder.getEncoder();
-
-    clawencoder.getPosition();
+   
+    // clawencoder.getPosition();
 
   }
-
-  
 
   public Command runMotor(double speed) {
     return run(() -> {
@@ -36,13 +37,22 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   public void spinmotor(double clawspeed) {
+    if (clawencoder > 0.1) {
+      spinmotor(0);
+
+    }  else if (clawencoder < 0.1) {
+      spinmotor(clawspeed);
+
+    }
+
     clawmotor.set(clawspeed);
-    clawencoder.getPosition();
+
   }
 
-  public double getPosition() {
-    return clawencoder.getPosition();
-  }
+  // public double getPosition() {
+  // return clawencoder.getPosition();
+
+  // }
 
   // public void position() {
   // if (position > 10) {
@@ -105,6 +115,3 @@ public class ClawSubsystem extends SubsystemBase {
     // This method will be called once per scheduler run during simulation
   }
 }
-
-
-

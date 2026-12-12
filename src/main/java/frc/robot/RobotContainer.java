@@ -72,7 +72,7 @@ public class RobotContainer {
     //m_driverController.b().onFalse(m_clawSubsystem.runMotor(0)); 
     m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
     m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
-   m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
+   m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-.3));
    m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
       // m_driverController.y().whileTrue(m_clawSubsystem.spinmotor(0));
       
