@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.ClawSubsystem;
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
@@ -29,16 +30,15 @@ public class RobotContainer {
       new CommandXboxController(OperatorConstants.kOperatorControllerPort); // Operator controller
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort); // Driver controller
-  //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  private final ClawSubsystem ClawSubsystem = new ClawSubsystem();
   
   // The robot's subsystems and commands are defined here...
  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
  //private final CommandXboxController  m_OperatorController = new CommandXboxController(OperatorConstants.kOperatorControllerPort); 
-  //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  //private final ClawSubsystem ClawSubsystem = new ClawSubsystem();
   private final ElevatorSubsystem m_ElevatorSubsystem = new ElevatorSubsystem();
   // Replace with CommandPS4Controller or CommandJoystick if needed
-  private final CommandXboxController m_operatorController =
-      new CommandXboxController(OperatorConstants.kOperatorControllerPort);
+  
 
       
 
@@ -48,9 +48,9 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
-    m_clawSubsystem = new ClawSubsystem();
+   //ClaySubsystem = new ClawSubsystem();
 
-    new EventTrigger("Runclaw").whiletrue(Commands.print("Runclaw"));
+    //new EventTrigger("Runclaw").whiletrue(Commands.print("Runclaw"));
 
     // Configure the trigger bindings
     configureBindings();
@@ -77,10 +77,10 @@ public class RobotContainer {
     // cancelling on release.
    // xbo.b().onTrue(DriveTrain.tankDrive(speed,rotation));
     //m_driverController.b().onFalse(m_clawSubsystem.runMotor(0)); 
-    m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
-    m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
-   m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-.3));
-   m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
+    m_operatorController.rightTrigger().onTrue(ClawSubsystem.runMotor(1));
+    m_operatorController.rightTrigger().onFalse(ClawSubsystem.runMotor(0)); 
+   m_operatorController.leftTrigger().onTrue(ClawSubsystem.runMotor(-.3));
+   m_operatorController.leftTrigger().onFalse(ClawSubsystem.runMotor(0)); 
     // m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
     // m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
     // m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
@@ -99,7 +99,7 @@ public class RobotContainer {
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
    *
-   * @return the command to run in autonomous
+   * @return the commMand to run in autonomous
    */
   // public Command getAutonomousCommand() {
   //   // An example command will be run in autonomous
