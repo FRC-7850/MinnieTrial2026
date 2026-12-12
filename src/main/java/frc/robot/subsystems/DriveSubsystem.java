@@ -37,8 +37,7 @@ public class DriveSubsystem extends SubsystemBase {
 
   private DifferentialDrive differentialDrive;
   // also this is not how we normally declare controllers but Ig it works.
-  private CommandXboxController xbox = new CommandXboxController(0);
-  
+  private CommandXboxController xbox;
     private final SparkMax leftfollower = new SparkMax(DriveTrainConstants.leftFollowerID, MotorType.kBrushless);
     private final SparkMax leftLeader = new SparkMax(DriveTrainConstants.leftLeaderID, MotorType.kBrushless);
     private final SparkMax rightfollower = new SparkMax(DriveTrainConstants.rightFollowerID, MotorType.kBrushless);

@@ -7,7 +7,7 @@ package frc.robot;
 import frc.robot.Constants.OperatorConstants;
 // import frc.robot.commands.Autos;
 // import frc.robot.commands.ExampleCommand;
-// // import frc.robot.subsystems.ClawSubsystem;
+import frc.robot.subsystems.ClawSubsystem;
 import frc.robot.subsystems.ElevatorSubsystem;
 import edu.wpi.first.wpilibj.XboxController;
 //import frc.robot.subsystems.ExampleSubsystem;
@@ -29,7 +29,7 @@ public class RobotContainer {
       new CommandXboxController(OperatorConstants.kOperatorControllerPort); // Operator controller
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort); // Driver controller
-  //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
   
   // The robot's subsystems and commands are defined here...
  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
@@ -37,8 +37,9 @@ public class RobotContainer {
   //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
   private final ElevatorSubsystem m_ElevatorSubsystem = new ElevatorSubsystem();
   // Replace with CommandPS4Controller or CommandJoystick if needed
-  private final CommandXboxController m_operatorController =
-      new CommandXboxController(OperatorConstants.kOperatorControllerPort);
+  // private final CommandXboxController m_operatorController =
+  //     new CommandXboxController(OperatorConstants.kOperatorControllerPort);
+  private final DriveSubsystem m_DriveSubsystem = new DriveSubsystem(m_driverController);
 
       
 
@@ -48,9 +49,7 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
-    m_clawSubsystem = new ClawSubsystem();
-
-    new EventTrigger("Runclaw").whiletrue(Commands.print("Runclaw"));
+  
 
     // Configure the trigger bindings
     configureBindings();
@@ -79,8 +78,8 @@ public class RobotContainer {
     //m_driverController.b().onFalse(m_clawSubsystem.runMotor(0)); 
     m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
     m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
-   m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-.3));
-   m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
+    m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-.3));
+    m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
     // m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
     // m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
     // m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
