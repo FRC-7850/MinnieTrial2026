@@ -19,6 +19,7 @@ package frc.robot;
 public final class Constants {
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
+    public static final int kOperatorControllerPort = 1;
   }
 
   public static class DriveTrainConstants {
@@ -37,6 +38,11 @@ public final class Constants {
     public static final double kRobotWidth = 0.5; 
 
 
+  }
+
+  public static class Elevator {
+  
+    
   }
 
 }
