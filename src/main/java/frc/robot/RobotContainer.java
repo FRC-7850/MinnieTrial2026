@@ -5,6 +5,7 @@
 package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.commands.Runclaw;
 // import frc.robot.commands.Autos;
 // import frc.robot.commands.ExampleCommand;
 // // import frc.robot.subsystems.ClawSubsystem;
@@ -17,6 +18,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.DriveSubsystem;
 import frc.robot.subsystems.ClawSubsystem;
+import com.pathplanner.lib.auto.NamedCommands;
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
@@ -48,10 +50,7 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
-   //ClaySubsystem = new ClawSubsystem();
-
-    //new EventTrigger("Runclaw").whiletrue(Commands.print("Runclaw"));
-
+      NamedCommands.registerCommand("runClaw", new Runclaw(ClawSubsystem, 0.5).withTimeout(2.0));
     // Configure the trigger bindings
     configureBindings();
    
