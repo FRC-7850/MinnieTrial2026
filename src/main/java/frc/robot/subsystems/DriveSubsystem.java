@@ -31,51 +31,54 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 @Logged
 // drive train motors
-public class DriveTrain extends SubsystemBase {
+public class DriveSubsystem extends SubsystemBase {
 
   // private final Constants constants = new Constants();
 
   private DifferentialDrive differentialDrive;
   // also this is not how we normally declare controllers but Ig it works.
-  private final CommandXboxController xboxController = new CommandXboxController(0);
-
-  private final SparkMax leftfollower = new SparkMax(DriveTrainConstants.leftFollowerID, MotorType.kBrushless);
-  private final SparkMax leftLeader = new SparkMax(DriveTrainConstants.leftLeaderID, MotorType.kBrushless);
-  private final SparkMax rightfollower = new SparkMax(DriveTrainConstants.rightFollowerID, MotorType.kBrushless);
-  private final SparkMax rightLeader = new SparkMax(DriveTrainConstants.rightLeaderID, MotorType.kBrushless);
-
-  // we should probably initailize controllers this way more often.
-  private RelativeEncoder leftLeaderEncoder = leftLeader.getEncoder();
-  private RelativeEncoder rightLeaderEncoder = rightLeader.getEncoder();
-
-  // how we enter data for advantage scope
-  private final DoubleLogEntry leftLeaderSpeed;
-
-  // when using YAGSL we don't have to do this it is done seperately.
-  private final Pigeon2 gyro = new Pigeon2(DriveTrainConstants.kPigeonId);
-
-  private final DifferentialDriveOdometry odometry;
-
-  // reading pose not my code it works tho.
-  private final StructPublisher<Pose2d> posePublisher = NetworkTableInstance.getDefault()
-      .getStructTopic("DriveTrain/Pose", Pose2d.struct).publish();
-
-  // simulate the differential drive train
-  private final DifferentialDrivetrainSim drivetrainSim = new DifferentialDrivetrainSim(DCMotor.getNEO(2)/* 2 a side */,
-      DriveTrainConstants.kDriveGearRatio,
-      7.5,
-      50,
-      DriveTrainConstants.kWheelDiameter / 2,
-      DriveTrainConstants.kRobotWidth,
-      null);
-
-  // simulating sparkmaxs so that we can use the encoders
-  private final SparkMaxSim leftLeaderSim = new SparkMaxSim(leftLeader, DCMotor.getNEO(2));
-  private final SparkMaxSim rightLeaderSim = new SparkMaxSim(rightLeader, DCMotor.getNEO(2));
-
-  public DriveTrain(
-      CommandXboxController driveController) {
-
+  private CommandXboxController xbox = new CommandXboxController(0);
+  
+    private final SparkMax leftfollower = new SparkMax(DriveTrainConstants.leftFollowerID, MotorType.kBrushless);
+    private final SparkMax leftLeader = new SparkMax(DriveTrainConstants.leftLeaderID, MotorType.kBrushless);
+    private final SparkMax rightfollower = new SparkMax(DriveTrainConstants.rightFollowerID, MotorType.kBrushless);
+    private final SparkMax rightLeader = new SparkMax(DriveTrainConstants.rightLeaderID, MotorType.kBrushless);
+  
+  
+  
+  
+    // we should probably initailize controllers this way more often.
+    private RelativeEncoder leftLeaderEncoder = leftLeader.getEncoder();
+    private RelativeEncoder rightLeaderEncoder = rightLeader.getEncoder();
+  
+    // how we enter data for advantage scope
+    private final DoubleLogEntry leftLeaderSpeed;
+  
+    // when using YAGSL we don't have to do this it is done seperately.
+    private final Pigeon2 gyro = new Pigeon2(DriveTrainConstants.kPigeonId);
+  
+    private final DifferentialDriveOdometry odometry;
+  
+    // reading pose not my code it works tho.
+    private final StructPublisher<Pose2d> posePublisher = NetworkTableInstance.getDefault()
+        .getStructTopic("DriveTrain/Pose", Pose2d.struct).publish();
+  
+    // simulate the differential drive train
+    private final DifferentialDrivetrainSim drivetrainSim = new DifferentialDrivetrainSim(DCMotor.getNEO(2)/* 2 a side */,
+        DriveTrainConstants.kDriveGearRatio,
+        7.5,
+        50,
+        DriveTrainConstants.kWheelDiameter / 2,
+        DriveTrainConstants.kRobotWidth,
+        null);
+  
+    // simulating sparkmaxs so that we can use the encoders
+    private final SparkMaxSim leftLeaderSim = new SparkMaxSim(leftLeader, DCMotor.getNEO(2));
+    private final SparkMaxSim rightLeaderSim = new SparkMaxSim(rightLeader, DCMotor.getNEO(2));
+  
+    public DriveSubsystem(CommandXboxController xboxController) {
+  
+    xbox = xboxController;
     differentialDrive = new DifferentialDrive(leftLeader, rightLeader);
     setDefaultCommand(joyStickSpeed());
 
@@ -94,20 +97,18 @@ public class DriveTrain extends SubsystemBase {
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return run(
         () -> {
-          runMotor(xboxController.getLeftY() * -0.75, xboxController.getRightX() * -0.75); // runs at 8.6 meters per sec 
-          //math is rpm/60 * 1/gearratio * Circumference * feet per second ratio. 
+          runMotor(xbox.getLeftY() * -0.75, xbox.getRightX() * -0.75); // runs at 8.6 meters per sec
+          // math is rpm/60 * 1/gearratio * Circumference * feet per second ratio.
 
           /* one-time action goes here */
         });
   }
 
-  
   public void runMotor(double speed, double rotation) {
     // This passes the joystick values into WPILib's arcade drive math
     differentialDrive.arcadeDrive(speed, rotation);
   }
 
- 
   // Distance math for the wheels
   public double getLeftDistanceInMeters() {
     return (leftLeaderEncoder.getPosition() / DriveTrainConstants.kDriveGearRatio)
@@ -153,8 +154,7 @@ public class DriveTrain extends SubsystemBase {
         rightLeader.get() * RobotController.getBatteryVoltage());
     drivetrainSim.update(0.02);
 
-
-    //wait I know my rpm it's 5676
+    // wait I know my rpm it's 5676
     leftLeaderSim.iterate(
         getMetersPerSecToMotorRPM(drivetrainSim.getLeftVelocityMetersPerSecond()),
         RobotController.getBatteryVoltage(), 0.02);

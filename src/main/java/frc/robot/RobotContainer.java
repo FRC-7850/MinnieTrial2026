@@ -12,9 +12,10 @@ import frc.robot.subsystems.ElevatorSubsystem;
 import edu.wpi.first.wpilibj.XboxController;
 //import frc.robot.subsystems.ExampleSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.subsystems.DriveTrain;
+import frc.robot.subsystems.DriveSubsystem;
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
@@ -22,6 +23,14 @@ import frc.robot.subsystems.DriveTrain;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
+
+    // Replace with CommandPS4Controller or CommandJoystick if needed
+  private final CommandXboxController m_operatorController =
+      new CommandXboxController(OperatorConstants.kOperatorControllerPort); // Operator controller
+  private final CommandXboxController m_driverController =
+      new CommandXboxController(OperatorConstants.kDriverControllerPort); // Driver controller
+  //private final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
+  
   // The robot's subsystems and commands are defined here...
  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
  //private final CommandXboxController  m_OperatorController = new CommandXboxController(OperatorConstants.kOperatorControllerPort); 
@@ -33,8 +42,16 @@ public class RobotContainer {
 
       
 
+  // Replace with CommandPS4Controller or CommandJoystick if needed
+  
+ 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+
+    m_clawSubsystem = new ClawSubsystem();
+
+    new EventTrigger("Runclaw").whiletrue(Commands.print("Runclaw"));
+
     // Configure the trigger bindings
     configureBindings();
    
@@ -58,6 +75,12 @@ public class RobotContainer {
 
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
     // cancelling on release.
+   // xbo.b().onTrue(DriveTrain.tankDrive(speed,rotation));
+    //m_driverController.b().onFalse(m_clawSubsystem.runMotor(0)); 
+    m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
+    m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
+   m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-.3));
+   m_operatorController.leftTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
     // m_operatorController.rightTrigger().onTrue(m_clawSubsystem.runMotor(1));
     // m_operatorController.rightTrigger().onFalse(m_clawSubsystem.runMotor(0)); 
     // m_operatorController.leftTrigger().onTrue(m_clawSubsystem.runMotor(-1));
@@ -68,6 +91,8 @@ public class RobotContainer {
     m_operatorController.leftBumper().onTrue(m_ElevatorSubsystem.runMotor(-0.3));
     m_operatorController.leftBumper().onFalse(m_ElevatorSubsystem.runMotor(0));
       // m_driverController.y().whileTrue(m_clawSubsystem.spinmotor(0));
+      
+
       
   }
 
