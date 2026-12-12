@@ -71,4 +71,9 @@ public static final double kElevatorMinHeightMeters = 0; // <- Find calculations
 
   }
 
+  public static class Elevator {
+  
+    
+  }
+
 }
