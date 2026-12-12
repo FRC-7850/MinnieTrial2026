@@ -29,6 +29,10 @@ public class ClawSubsystem extends SubsystemBase {
 
   }
 
+   public void runClaw(double speed){
+    clawmotor.set(speed);
+  }
+
   public Command runMotor(double speed) {
     return run(() -> {
       spinmotor(speed);

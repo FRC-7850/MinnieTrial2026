@@ -25,12 +25,12 @@ public class Runclaw extends Command {
 
   @Override
   public void execute() {
-    
+    m_ClawSubsystem.runClaw(m_speed);
   }
 
   @Override
   public void end(boolean interrupted) {
-  
+   m_ClawSubsystem.runClaw(0);
   }
 
   @Override
